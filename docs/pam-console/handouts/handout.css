@@ -1,0 +1,124 @@
+/* One-page A4 handouts for Pam's daily update (D129). Printed to PDF with headless Chrome. */
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #16181d;
+  --soft: #4f5662;
+  --faint: #8b919b;
+  --line: #e7e4de;
+  --paper: #ffffff;
+  --cream: #faf8f4;
+  --dark: #0a0a0f;
+  --coral: #ff7a6b;
+  --coral-ink: #b4402f;
+  --amber: #f0b86b;
+  --amber-ink: #8a5a12;
+  --mint: #69fccb;
+  --mint-ink: #0c6b4d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--paper); }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  font-size: 8.9pt;
+  line-height: 1.42;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.page { width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column; }
+
+/* header band */
+.band {
+  background: var(--dark);
+  color: #fff;
+  display: flex;
+  gap: 7mm;
+  align-items: center;
+  padding: 9mm 13mm 8mm 13mm;
+  position: relative;
+}
+.band::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0; height: 1.6mm;
+  background: linear-gradient(90deg, var(--coral) 0 33.3%, var(--amber) 33.3% 66.6%, var(--mint) 66.6% 100%);
+}
+.pam { width: 24mm; height: 24mm; border-radius: 50%; object-fit: cover; object-position: top; background: #23252c; flex: none; border: 0.6mm solid rgba(255,255,255,0.18); }
+.kicker { font: 600 7.4pt/1 'Inter', sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mint); margin-bottom: 2.2mm; }
+h1 { font: 700 23pt/1.05 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.01em; margin-bottom: 2.4mm; }
+.lede { font-size: 9.6pt; line-height: 1.45; color: #d9dce2; max-width: 150mm; }
+.c-coral { color: var(--coral); }
+.c-amber { color: var(--amber); }
+.c-mint { color: var(--mint); }
+
+/* body */
+.cols { flex: 1; display: grid; grid-template-columns: 1.32fr 1fr; gap: 7mm; padding: 7mm 13mm 0 13mm; }
+h2 { font: 600 12pt/1.15 'Space Grotesk', 'Inter', sans-serif; }
+h3 { font: 600 10.4pt/1.2 'Space Grotesk', 'Inter', sans-serif; margin-bottom: 2.2mm; }
+b { font-weight: 600; }
+
+.stage { margin-bottom: 5mm; }
+.stage-head { display: flex; align-items: center; gap: 2.6mm; margin-bottom: 2.6mm; padding-bottom: 2mm; border-bottom: 0.3mm solid var(--line); }
+.stage-head .note { margin-left: auto; font-size: 7.6pt; color: var(--faint); }
+.pill { font: 700 6.8pt/1 'Inter', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; padding: 1.3mm 2.2mm; border-radius: 10mm; }
+.pill-coral { background: rgba(255,122,107,0.16); color: var(--coral-ink); }
+.pill-amber { background: rgba(240,184,107,0.22); color: var(--amber-ink); }
+.pill-mint { background: rgba(105,252,203,0.28); color: var(--mint-ink); }
+
+.steps { list-style: none; counter-reset: step; }
+.steps li { position: relative; padding-left: 8.4mm; margin-bottom: 2.3mm; }
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute; left: 0; top: -0.2mm;
+  width: 5.4mm; height: 5.4mm; border-radius: 50%;
+  background: var(--ink); color: #fff;
+  font: 700 7.2pt/5.4mm 'Inter', sans-serif; text-align: center;
+}
+.steps li.done::before { content: '\2713'; background: var(--mint); color: var(--dark); }
+.steps li.done { color: var(--soft); }
+.see { display: block; color: var(--soft); font-size: 8.3pt; margin-top: 0.6mm; }
+
+aside { display: flex; flex-direction: column; gap: 4mm; }
+.box { background: var(--cream); border: 0.3mm solid var(--line); border-radius: 3mm; padding: 4mm 4.4mm; }
+.box p { margin-bottom: 1.8mm; }
+.box p:last-child { margin-bottom: 0; }
+.box-new { background: #fff; border: 0.5mm solid var(--mint); box-shadow: inset 1.4mm 0 0 var(--mint); padding-left: 6mm; }
+.sample { font-size: 8pt; color: var(--soft); background: var(--cream); border-radius: 1.6mm; padding: 2mm 2.6mm; }
+.sample u { color: var(--ink); font-weight: 600; text-decoration-color: var(--mint); text-decoration-thickness: 0.5mm; }
+.small { font-size: 7.8pt; color: var(--soft); }
+
+.flow { list-style: none; counter-reset: flow; }
+.flow li { position: relative; padding-left: 6.2mm; margin-bottom: 1.6mm; }
+.flow li:last-child { margin-bottom: 0; }
+.flow li::before {
+  counter-increment: flow;
+  content: counter(flow);
+  position: absolute; left: 0; top: 0;
+  font: 700 8pt/1.42 'Space Grotesk', sans-serif; color: var(--mint-ink);
+}
+
+.rules { list-style: none; }
+.rules li { position: relative; padding-left: 4.2mm; margin-bottom: 1.3mm; }
+.rules li:last-child { margin-bottom: 0; }
+.rules li::before { content: ''; position: absolute; left: 0.4mm; top: 1.7mm; width: 1.5mm; height: 1.5mm; border-radius: 50%; background: var(--coral); }
+
+/* the three sections of the email, for the team guide */
+.sections { display: grid; gap: 2.4mm; }
+.sec { display: grid; grid-template-columns: 1.4mm 1fr; gap: 3mm; }
+.sec .bar { border-radius: 1mm; }
+.sec h4 { font: 700 7.6pt/1.2 'Inter', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.6mm; }
+.sec p { color: var(--soft); }
+.sec .eg { display: block; color: var(--ink); font-size: 8.1pt; margin-top: 0.6mm; }
+
+.timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.timeline > div { background: var(--cream); border: 0.3mm solid var(--line); border-radius: 2.4mm; padding: 3mm; }
+.timeline .pill { display: inline-block; margin-bottom: 1.8mm; }
+.timeline p { color: var(--soft); font-size: 8.2pt; }
+
+footer {
+  margin: auto 13mm 0 13mm;
+  padding: 3mm 0 7mm 0;
+  border-top: 0.3mm solid var(--line);
+  font-size: 7.4pt;
+  color: var(--faint);
+}
