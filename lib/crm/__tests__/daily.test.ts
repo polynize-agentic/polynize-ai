@@ -1,10 +1,10 @@
 /** PAM'S DAILY UPDATE (D129): which meetings she may touch, what she keeps out, who she may email, and the email itself. */
-import { buildDomainIndex, judgeMeeting, parseDomains, hostOf, scrub, companiesForDomain } from '../daily/match';
+import { buildDomainIndex, judgeMeeting, parseDomains, hostOf, scrub, companiesForDomain, domainsToAdd } from '../daily/match';
 import { validate, parseJsonObject, ownerEmail, clean, type MeetingInput } from '../daily/interpret';
 import { validateOpportunities, type ResearchInput } from '../daily/research';
-import { renderDigest, shortDate, subjectFor, notInCrmLine, type DigestInput } from '../daily/render';
+import { renderDigest, shortDate, subjectFor, notInCrmLine, addToCrmUrl, type DigestInput } from '../daily/render';
 import { recipientsFor, allowedRecipient, LEADERSHIP, fingerprint } from '../daily/store';
-import { melbourneParts, isRunHour, startOfMelbourneDay, stalledDeals, dueActions, teamConnections } from '../daily/run';
+import { melbourneParts, isRunHour, startOfMelbourneDay, stalledDeals, dueActions, teamConnections, LOOK_BACK_DAYS } from '../daily/run';
 import type { CrmData } from '../records';
 
 let pass = 0;
@@ -183,6 +183,15 @@ eq('subject', subjectFor({ date: '2026-12-01', dry: false }), 'BD digest, Tue 1 
 eq('dry run subject', subjectFor({ date: '2026-12-01', dry: true }), '[Dry run] BD digest, Tue 1 Dec');
 eq('the not-in-CRM line', notInCrmLine({ domain: 'abc.com', count: 2 }), '2 meetings with people from abc.com, not in the CRM');
 
+/* ---------------- a company not in the CRM yet (Marrs, 2026-12-02) */
+
+eq('the add link carries every domain of the group', addToCrmUrl('https://pam.polynize.ai', { domain: 'halo-lab.com and halo-lab.team', domains: ['halo-lab.com', 'halo-lab.team'] }), 'https://pam.polynize.ai/console/crm?add=halo-lab.com%2Chalo-lab.team');
+eq('an old line without the list still links', addToCrmUrl('https://pam.polynize.ai', { domain: 'abc.com' }), 'https://pam.polynize.ai/console/crm?add=abc.com');
+eq('the link fills in business domains only', domainsToAdd('globalaccessadvisors.com,gmail.com,polynize.io,fireflies.ai'), ['globalaccessadvisors.com']);
+eq('a hand-edited link cannot smuggle anything in', domainsToAdd('<script>x</script>,a.com,b.com,c.com,d.com'), ['a.com', 'b.com', 'c.com']);
+eq('nothing in, nothing filled', domainsToAdd(undefined), []);
+eq('every morning looks back two weeks', LOOK_BACK_DAYS, 14);
+
 const digest: DigestInput = {
   date: '2026-12-01',
   dry: true,
@@ -213,6 +222,8 @@ ok('an opportunity reads "Owner: action." then why', mail.text.includes('- Shour
 ok('the dry run says nothing was written', mail.text.includes('DRY RUN') && mail.html.includes('Dry run.'));
 ok('Conrad gets his section', mail.text.includes('FOR CONRAD'));
 ok('the not-in-CRM line is in', mail.text.includes('2 meetings with people from abc.com, not in the CRM'));
+ok('each not-in-CRM line has its Add to the CRM link', mail.html.includes('/console/crm?add=abc.com') && mail.html.includes('Add to the CRM') && mail.text.includes('Add to the CRM: https://pam.polynize.ai/console/crm?add=abc.com'));
+ok('and says what adding it does', mail.text.includes('within two weeks of the meeting'));
 ok('company lines link to the record', mail.html.includes('https://pam.polynize.ai/console/crm/company/kpmg'));
 ok('no em dash anywhere in the email', !mail.html.includes('—') && !mail.text.includes('—'));
 const reminder = renderDigest({ ...digest, dry: false, audienceReminder: true, liveDays: 14 });

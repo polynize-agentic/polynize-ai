@@ -111,19 +111,6 @@ export async function getRunHtml(id: string): Promise<string | null> {
   return (data?.[0]?.digest_html as string | undefined) ?? null;
 }
 
-/** The last live run that finished, for where the next one should start reading. */
-export async function lastLiveRun(): Promise<RunRow | null> {
-  const { data } = await supabaseService()
-    .from('pam_runs')
-    .select('*')
-    .eq('dry', false)
-    .not('finished_at', 'is', null)
-    .is('error', null)
-    .order('started_at', { ascending: false })
-    .limit(1);
-  return ((data ?? [])[0] as RunRow | undefined) ?? null;
-}
-
 /** Whether a live run already started today in Melbourne, so the second scheduled wake-up does nothing. */
 export async function liveRunSince(iso: string): Promise<boolean> {
   const { data } = await supabaseService().from('pam_runs').select('id').eq('dry', false).gte('started_at', iso).limit(1);
@@ -141,20 +128,26 @@ export function fingerprint(firefliesId: string): string {
   return createHash('sha256').update(`pam-daily:${firefliesId}`).digest('hex');
 }
 
-export async function seenSet(fingerprints: string[]): Promise<Set<string>> {
-  if (!fingerprints.length) return new Set();
-  const out = new Set<string>();
+/**
+ * The meetings she has met before, and whether each was written up (true) or only counted as not in
+ * the CRM (false). A written-up meeting is never read again. A counted one is looked at again each
+ * morning it is still inside the look-back, in case someone has since added its company to the CRM
+ * (Marrs, 2026-12-02: a company is not always in the CRM before the team speaks to them).
+ */
+export async function seenSet(fingerprints: string[]): Promise<Map<string, boolean>> {
+  const out = new Map<string, boolean>();
   for (let i = 0; i < fingerprints.length; i += 200) {
-    const { data, error } = await supabaseService().from('pam_seen').select('fingerprint').in('fingerprint', fingerprints.slice(i, i + 200));
+    const { data, error } = await supabaseService().from('pam_seen').select('fingerprint, matched').in('fingerprint', fingerprints.slice(i, i + 200));
     if (error) throw new Error(`[pam-daily] read-meetings check failed: ${error.message}`);
-    for (const r of data ?? []) out.add(String(r.fingerprint));
+    for (const r of data ?? []) out.set(String(r.fingerprint), r.matched === true);
   }
   return out;
 }
 
+/** A counted meeting that is later written up has its row turned to written up, by the run that did it. */
 export async function markSeen(rows: { fingerprint: string; matched: boolean; run_id: string }[]): Promise<void> {
   if (!rows.length) return;
-  const { error } = await supabaseService().from('pam_seen').upsert(rows, { onConflict: 'fingerprint', ignoreDuplicates: true });
+  const { error } = await supabaseService().from('pam_seen').upsert(rows, { onConflict: 'fingerprint' });
   if (error) console.error('[pam-daily] marking meetings read failed:', error.message);
 }
 

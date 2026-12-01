@@ -2,7 +2,8 @@
 
 /**
  * PAM'S DAILY UPDATE, MARRS'S CONTROLS (D129). On or off, who receives it, the two test buttons from
- * the brief (does pam@polynize.ai send; a dry run of the last 7 days), and the log of every run.
+ * the brief (does pam@polynize.ai send; a dry run of the last two weeks, the same look-back as a real
+ * morning), and the log of every run.
  */
 import { useState } from 'react';
 import s from '../crm.module.css';
@@ -129,14 +130,14 @@ export function DailyPanel({ initialSettings, initialRuns }: { initialSettings: 
             className={s.btn}
             disabled={!!busy}
             onClick={() =>
-              act('dry', { action: 'dry', days: 7 }, (j) => {
+              act('dry', { action: 'dry', days: 14 }, (j) => {
                 setDryChanges(Array.isArray(j.changes) ? (j.changes as Change[]) : []);
                 const email = j.email as { status?: string } | undefined;
                 return `Dry run done: ${String(j.read ?? 0)} meetings read, ${String(j.matched ?? 0)} with CRM companies. Email ${email?.status ?? 'not sent'}.`;
               })
             }
           >
-            {busy === 'dry' ? 'Pam is reading the last 7 days...' : 'Run a dry run (last 7 days)'}
+            {busy === 'dry' ? 'Pam is reading the last two weeks...' : 'Run a dry run (last two weeks)'}
           </button>
         </div>
         <p className={s.sub}>The dry run writes nothing to the CRM and emails you only. It takes a minute or two.</p>

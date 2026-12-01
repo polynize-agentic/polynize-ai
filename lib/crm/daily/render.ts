@@ -39,7 +39,8 @@ export type DigestInput = {
   conrad: { companyId: string; companyName: string; flag: string }[];
   connections: string[];
   unsure: string[];
-  notInCrm: { domain: string; count: number }[];
+  /** One line per group of domains; `domains` feeds the "Add to the CRM" link. */
+  notInCrm: { domain: string; count: number; domains?: string[] }[];
   stageIdeas: { companyId: string; companyName: string; dealName: string; from: string; to: string; why: string }[];
   changes: Change[];
   /** Day 14 of Marrs-only: remind him the audience switch is his to make. */
@@ -126,6 +127,15 @@ export function notInCrmLine(n: { domain: string; count: number }): string {
   return `${plural(n.count, 'meeting')} with people from ${n.domain}, not in the CRM`;
 }
 
+/** Opens the CRM's "Add a company" form with the company's email domains already filled in. */
+export function addToCrmUrl(origin: string, n: { domain: string; domains?: string[] }): string {
+  const domains = n.domains?.length ? n.domains : n.domain.split(' and ');
+  return `${origin}/console/crm?add=${encodeURIComponent(domains.join(','))}`;
+}
+
+/** Under the not-in-CRM lines: what to do about one that matters. */
+export const NOT_IN_CRM_NOTE = 'A client, prospect or partner among them? Add it to the CRM within two weeks of the meeting and Pam writes the meeting up the next weekday morning.';
+
 export function renderDigest(input: DigestInput): { subject: string; html: string; text: string } {
   const o = input.origin;
   const subject = subjectFor(input);
@@ -168,10 +178,11 @@ export function renderDigest(input: DigestInput): { subject: string; html: strin
   /* ---------------- worth a look */
 
   const look: string[] = [];
-  const lookGroup = (title: string, lines: string[]) => {
+  const lookGroup = (title: string, lines: string[], note?: string) => {
     if (!lines.length) return;
     look.push(`<tr><td style="padding:6px 0 6px 0;font:600 13px/1.4 ${FONT};color:${C.ink}">${esc(title)}</td></tr>`);
     for (const l of lines) look.push(`<tr><td style="padding:0 0 8px 12px;font:400 14px/1.5 ${FONT};color:${C.soft}">${l}</td></tr>`);
+    if (note) look.push(`<tr><td style="padding:0 0 8px 12px;font:400 13px/1.5 ${FONT};color:${C.faint}">${esc(note)}</td></tr>`);
   };
   lookGroup(
     'Stalled deals (nothing for 14 days or more)',
@@ -187,7 +198,11 @@ export function renderDigest(input: DigestInput): { subject: string; html: strin
     input.stageIdeas.map((s) => `${companyLink(o, s.companyId, s.companyName)}, ${esc(s.dealName)}: ${esc(s.from)} to ${esc(s.to)}. ${esc(s.why)}`)
   );
   lookGroup('Pam is not sure', input.unsure.map(esc));
-  lookGroup('Not in the CRM', input.notInCrm.map((n) => esc(notInCrmLine(n))));
+  lookGroup(
+    'Not in the CRM',
+    input.notInCrm.map((n) => `${esc(notInCrmLine(n))}${DOT}<a href="${esc(addToCrmUrl(o, n))}" style="color:${C.ink};font-weight:600">Add to the CRM</a>`),
+    NOT_IN_CRM_NOTE
+  );
   const worth = look.length ? table(look) : '';
 
   /* ---------------- what she changed */
@@ -261,7 +276,8 @@ ${section(input.dry ? 'What Pam would change in the CRM' : 'What Pam changed in 
   tl('Connections', input.connections);
   tl('Stage changes to consider', input.stageIdeas.map((s) => `${s.companyName}, ${s.dealName}: ${s.from} to ${s.to}. ${s.why}`));
   tl('Pam is not sure', input.unsure);
-  tl('Not in the CRM', input.notInCrm.map(notInCrmLine));
+  tl('Not in the CRM', input.notInCrm.map((n) => `${notInCrmLine(n)}. Add to the CRM: ${addToCrmUrl(o, n)}`));
+  if (input.notInCrm.length) t.push(NOT_IN_CRM_NOTE);
   t.push('', input.dry ? 'WHAT PAM WOULD CHANGE IN THE CRM' : 'WHAT PAM CHANGED IN THE CRM');
   if (input.changes.length) for (const c of input.changes) t.push(`- ${c.status === 'failed' ? '[failed] ' : ''}${CHANGE_LABEL[c.kind]}, ${c.companyName}: ${c.text}`);
   else t.push('- Nothing.');

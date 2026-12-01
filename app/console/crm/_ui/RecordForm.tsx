@@ -30,6 +30,7 @@ export function RecordForm({
   goTo,
   onClose,
   me,
+  showMore,
 }: {
   kind: RecordKind;
   id?: string;
@@ -42,6 +43,8 @@ export function RecordForm({
   goTo?: string;
   onClose?: () => void;
   me?: string;
+  /** Open "More detail" from the start, when something in it was filled in for you. */
+  showMore?: boolean;
 }) {
   const router = useRouter();
   const editing = !!id;
@@ -52,7 +55,7 @@ export function RecordForm({
     if (!editing && me && 'owner' in v && !v.owner) v.owner = me;
     return v;
   });
-  const [more, setMore] = useState(editing);
+  const [more, setMore] = useState(editing || !!showMore);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -194,9 +197,9 @@ export function RecordForm({
 }
 
 /** A button that opens the form in place. */
-export function AddRecord(props: Omit<Parameters<typeof RecordForm>[0], 'onClose'> & { label: string }) {
-  const [open, setOpen] = useState(false);
-  const { label, ...rest } = props;
+export function AddRecord(props: Omit<Parameters<typeof RecordForm>[0], 'onClose'> & { label: string; startOpen?: boolean }) {
+  const { label, startOpen, ...rest } = props;
+  const [open, setOpen] = useState(!!startOpen);
   if (!open) {
     return (
       <button type="button" className={s.btn} onClick={() => setOpen(true)}>

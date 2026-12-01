@@ -60,6 +60,19 @@ export function parseDomains(text: string | null | undefined): string[] {
   return [...out];
 }
 
+/**
+ * THE "ADD TO THE CRM" LINK (D129, amended 2026-12-02). Marrs: a company is not always in the CRM before
+ * the team speaks to them, so each not-in-CRM line in the email links to the CRM with its domains filled
+ * in. Whatever arrives in that link is cut down to at most three business domains: never ours, never
+ * Gmail and the like, never a calendar or note-taker address.
+ */
+export function domainsToAdd(raw: string | string[] | null | undefined): string[] {
+  const text = Array.isArray(raw) ? raw.join(',') : (raw ?? '');
+  return parseDomains(text.slice(0, 300))
+    .filter((d) => !isInternalDomain(d) && !isPersonalDomain(d) && !isMachineDomain(d))
+    .slice(0, 3);
+}
+
 /** The bare host of a website or a domain written loosely. */
 export function hostOf(s: string | null | undefined): string {
   if (!s) return '';

@@ -3,7 +3,7 @@
  *
  * GET              the settings and the run log
  * GET ?run=<id>    one run's email, as it was sent
- * POST { action }  'test' sends the one-line test email to Marrs; 'dry' runs the last 7 days with no
+ * POST { action }  'test' sends the one-line test email to Marrs; 'dry' runs the last two weeks with no
  *                  CRM writes and emails Marrs; 'settings' switches the update on or off and chooses
  *                  who receives it.
  */
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
   try {
     if (b?.action === 'test') return NextResponse.json({ ok: true, status: await sendTestEmail() });
     if (b?.action === 'dry') {
-      const r = await runDaily({ dry: true, trigger: 'manual', days: typeof b.days === 'number' ? b.days : 7 });
+      const r = await runDaily({ dry: true, trigger: 'manual', days: typeof b.days === 'number' ? b.days : 14 });
       return NextResponse.json({ ok: true, runId: r.runId, read: r.meetingsRead, matched: r.meetingsMatched, changes: r.changes, email: r.email });
     }
     if (b?.action === 'settings') {

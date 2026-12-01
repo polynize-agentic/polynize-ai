@@ -11,6 +11,9 @@
  *   hers. She never updates or deletes a row, and a meeting a person already linked is left alone.
  * - Marrs: a meeting with nobody from a CRM company "is never saved, summarised or named." It is
  *   counted under its email domain, and personal addresses like Gmail are left out completely.
+ * - Marrs, 2026-12-02: a company is not always in the CRM before the team speaks to them. So each
+ *   not-in-CRM line in the email carries an "Add to the CRM" link, and Pam looks back two weeks every
+ *   morning: once a person adds the company, its meeting is written up the next weekday morning.
  * - Stage and value changes stay suggestions in the email.
  * - A dry run writes nothing, marks nothing as read, saves no research, and emails Marrs only.
  * - Every run is logged: meetings read, CRM changes made, email sent.
@@ -30,7 +33,6 @@ import {
   fingerprint,
   getSettings,
   insightsFor,
-  lastLiveRun,
   markSeen,
   OPERATOR,
   recipientsFor,
@@ -144,6 +146,8 @@ function consoleOrigin(): string {
 
 /** At most this many CRM meetings are read in one run; the rest wait for tomorrow, unread. */
 export const MAX_MEETINGS = 15;
+/** How far back every run looks, so a company added to the CRM after the meeting is still caught. */
+export const LOOK_BACK_DAYS = 14;
 const STALL_DAYS = 14;
 
 /* ------------------------------------------------------------------ the pure middle: the day's findings */
@@ -259,15 +263,10 @@ export async function runDaily(opts: RunOptions): Promise<RunResult> {
   const source = opts.source ?? firefliesSource();
   const settings = log ? await getSettings() : { mode: 'off' as const, audience: 'marrs' as const, live_since: null };
 
-  // The window. Live runs reach three days behind the previous run, so a meeting Fireflies finished
-  // processing late, or one left over from a long day, is still picked up; the read list stops repeats.
-  let from: Date;
-  if (opts.dry) from = new Date(now.getTime() - Math.min(Math.max(opts.days ?? 7, 1), 14) * 86_400_000);
-  else {
-    const last = log ? await lastLiveRun() : null;
-    const base = last ? new Date(last.started_at).getTime() : now.getTime();
-    from = new Date(Math.max(base - 3 * 86_400_000, now.getTime() - 7 * 86_400_000));
-  }
+  // The window: the last two weeks, every time. A meeting already written up is skipped by the read
+  // list; one counted as not in the CRM is looked at again, in case its company has been added since.
+  const days = opts.dry ? Math.min(Math.max(opts.days ?? LOOK_BACK_DAYS, 1), LOOK_BACK_DAYS) : LOOK_BACK_DAYS;
+  const from = new Date(now.getTime() - days * 86_400_000);
   const runId = log ? await startRun({ dry: opts.dry, trigger: opts.trigger, window_from: from.toISOString(), window_to: now.toISOString() }) : null;
 
   try {
@@ -279,22 +278,30 @@ export async function runDaily(opts: RunOptions): Promise<RunResult> {
     const byId = new Map(data.companies.map((c) => [c.id, c]));
 
     const all = (await source.list(from, now)).filter((m) => m.id).sort((a, b) => meetingTime(a) - meetingTime(b));
-    const seen = log && !opts.dry ? await seenSet(all.map((m) => fingerprint(m.id))) : new Set<string>();
-    const fresh = all.filter((m) => !seen.has(fingerprint(m.id)));
+    // true: written up before, never read again. false: counted as not in the CRM before, so it is only
+    // taken further if its company is in the CRM now, and is not counted or listed a second time.
+    const seen = log && !opts.dry ? await seenSet(all.map((m) => fingerprint(m.id))) : new Map<string, boolean>();
+    const candidates = all.filter((m) => seen.get(fingerprint(m.id)) !== true);
+    const fresh: FirefliesMeeting[] = [];
 
     const matched: Matched[] = [];
-    const notInCrm = new Map<string, number>();
+    const notInCrm = new Map<string, { domains: string[]; count: number }>();
     const unsure: string[] = [];
     const ambiguousSeen = new Set<string>();
     const readRows: { fingerprint: string; matched: boolean }[] = [];
     let overflow = 0;
 
-    for (const m of fresh) {
+    for (const m of candidates) {
       const verdict = judgeMeeting(m.attendees, idx);
+      const counted = seen.has(fingerprint(m.id));
+      if (counted && verdict.kind !== 'crm') continue;
+      fresh.push(m);
       // One line per group of domains, so a firm whose people use two addresses is one meeting, not two.
-      if (verdict.notInCrm.length) {
-        const key = [...verdict.notInCrm].sort().join(' and ');
-        notInCrm.set(key, (notInCrm.get(key) ?? 0) + 1);
+      if (verdict.notInCrm.length && !counted) {
+        const domains = [...verdict.notInCrm].sort();
+        const key = domains.join(' and ');
+        const prev = notInCrm.get(key);
+        notInCrm.set(key, { domains, count: (prev?.count ?? 0) + 1 });
       }
       for (const a of verdict.ambiguous) {
         if (ambiguousSeen.has(a.domain)) continue;
@@ -512,7 +519,7 @@ export async function runDaily(opts: RunOptions): Promise<RunResult> {
       conrad,
       connections: [...new Set(connections)].slice(0, 8),
       unsure: [...new Set(unsure)].slice(0, 10),
-      notInCrm: [...notInCrm].map(([domain, count]) => ({ domain, count })).sort((a, b) => b.count - a.count),
+      notInCrm: [...notInCrm].map(([domain, n]) => ({ domain, domains: n.domains, count: n.count })).sort((a, b) => b.count - a.count),
       stageIdeas,
       changes,
       audienceReminder: !opts.dry && settings.mode === 'live' && settings.audience === 'marrs' && (liveDays ?? 0) >= 14,
