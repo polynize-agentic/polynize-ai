@@ -277,9 +277,8 @@ async function run(name: string, args: Record<string, unknown>, ctx: Ctx): Promi
   }
 }
 
-/** A web search as its own small request, with OpenRouter's web plugin: findings plus their sources. */
-async function searchWeb(question: string, ctx: Ctx): Promise<unknown> {
-  if (!question.trim()) return { error: 'Ask a specific question.' };
+/** A web search on its own: findings plus sources. Shared with the daily run's research (D129). */
+export async function webSearch(question: string): Promise<{ findings: string; sources: { title: string; url: string }[] }> {
   const res = await call({
     model: pamModel(),
     max_tokens: 3000,
@@ -296,20 +295,27 @@ async function searchWeb(question: string, ctx: Ctx): Promise<unknown> {
     .map((a) => a.url_citation)
     .filter((c): c is { url: string; title?: string } => !!c?.url)
     .map((c) => ({ title: c.title || c.url, url: c.url }));
-  for (const c of cites) if (!ctx.sources.some((s) => s.url === c.url) && ctx.sources.length < 8) ctx.sources.push(c);
   return { findings: msg?.content ?? '', sources: cites };
+}
+
+/** A web search as its own small request, with OpenRouter's web plugin: findings plus their sources. */
+async function searchWeb(question: string, ctx: Ctx): Promise<unknown> {
+  if (!question.trim()) return { error: 'Ask a specific question.' };
+  const r = await webSearch(question);
+  for (const c of r.sources) if (!ctx.sources.some((s) => s.url === c.url) && ctx.sources.length < 8) ctx.sources.push(c);
+  return r;
 }
 
 /* ------------------------------------------------------------------ the conversation */
 
-type ApiMessage = { role: string; content?: string | null; tool_calls?: ToolCall[]; tool_call_id?: string };
-type ToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } };
-type ApiResponse = {
+export type ApiMessage = { role: string; content?: string | null; tool_calls?: ToolCall[]; tool_call_id?: string };
+export type ToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } };
+export type ApiResponse = {
   choices?: { message?: { content?: string | null; tool_calls?: ToolCall[]; annotations?: { url_citation?: { url: string; title?: string } }[] } }[];
   error?: { message?: string };
 };
 
-async function call(body: Record<string, unknown>): Promise<ApiResponse> {
+export async function call(body: Record<string, unknown>): Promise<ApiResponse> {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new Error('OpenRouter is not connected (OPENROUTER_API_KEY is not set).');
   const controller = new AbortController();

@@ -44,6 +44,8 @@ export function canUseCrm(email: string | null | undefined): boolean {
 /** The name to show for an owner address; an address that is not on the team shows as itself. */
 export function ownerName(email: string | null | undefined): string {
   if (!email) return 'Unassigned';
+  // Records written by Pam's daily run (D129) carry 'pam' as their author.
+  if (email === 'pam') return 'Pam';
   return teamMember(email)?.name ?? email;
 }
 
@@ -224,6 +226,12 @@ export const COMPANY_FIELDS: readonly Field[] = [
   { key: 'headquarters', label: 'Headquarters', kind: 'text', placeholder: 'City, country' },
   { key: 'regions', label: 'Operating regions', kind: 'text', placeholder: 'Australia, APAC, global' },
   { key: 'website', label: 'Website', kind: 'url' },
+  /**
+   * HOW PAM RECOGNISES THIS COMPANY'S PEOPLE (D129). Marrs: "Pam writes only for meetings that include
+   * someone from a company already in the CRM, recognised by their email address." Every domain their
+   * staff email from, comma separated. au.kpmg.com is covered by kpmg.com.
+   */
+  { key: 'email_domains', label: 'Email domains', kind: 'text', placeholder: 'bdo.com.au, bdo.global' },
   { key: 'linkedin', label: 'Company LinkedIn', kind: 'url' },
   { key: 'size', label: 'Company size (employees)', kind: 'number' },
   { key: 'est_users', label: 'Estimated Polynize users', kind: 'number' },
@@ -255,6 +263,8 @@ export const CONTACT_FIELDS: readonly Field[] = [
   { key: 'last_contact_at', label: 'Last contact', kind: 'date' },
   { key: 'next_contact_at', label: 'Next contact', kind: 'date' },
   { key: 'owner', label: 'Contact owner', kind: 'owner' },
+  // Someone the team wants an introduction to (D129). Pam looks for routes to them in every meeting.
+  { key: 'want_to_meet', label: 'Want to meet', kind: 'select', options: YES_NO },
   { key: 'notes', label: 'Relationship notes', kind: 'textarea' },
 ];
 

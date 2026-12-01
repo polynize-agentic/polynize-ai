@@ -66,7 +66,7 @@ AJ asked what is essential and what is nice to have. His structure has 22 compan
 | Contacts in those per-person lists | Moved into companies by their business name. Anyone with no company lands in an **Inbound** list on the Contacts screen, to be assigned to a company with one click. Nothing is deleted. |
 | Website leads (from the team map, job map, blueprints) | Keep arriving exactly as now, with the use case and the post that brought them (the attribution built in September). They land in Inbound until someone assigns them. |
 | The Fireflies meeting pull (pick meetings, tick attendees into contacts) | Becomes **Link a meeting** on a company: the console lists recent meetings you attended, you tick one, it is attached to the company as a meeting link with its title and date, and you can tick attendees to add as contacts. It links the meeting and reads attendee names; it does not copy transcripts into the CRM. |
-| New-lead emails and the daily Fireflies digest | Kept, pointed at the new screens. |
+| New-lead emails and the daily Fireflies digest | Kept, pointed at the new screens. The digest was later replaced by Pam's daily update (D129). |
 
 ## 6. Build order
 

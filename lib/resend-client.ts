@@ -1,10 +1,13 @@
 import { Resend } from 'resend';
 
 type SendEmailParams = {
-  to: string;
+  to: string | string[];
   subject: string;
   html: string;
   text: string;
+  /** Overrides RESEND_FROM for this one email (Pam's daily update sends as Pam, D129). */
+  from?: string;
+  replyTo?: string;
 };
 
 type SendEmailResult =
@@ -36,6 +39,8 @@ export async function sendEmail({
   subject,
   html,
   text,
+  from,
+  replyTo,
 }: SendEmailParams): Promise<SendEmailResult> {
   if (process.env.RESEND_ENABLED !== 'true') {
     console.warn(
@@ -45,11 +50,12 @@ export async function sendEmail({
   }
 
   const { data, error } = await client().emails.send({
-    from: fromAddress(),
+    from: from ?? fromAddress(),
     to,
     subject,
     html,
     text,
+    ...(replyTo ? { replyTo } : {}),
   });
 
   if (error) {

@@ -39,7 +39,14 @@ const KEPT_ON_PUBLIC_HOSTS = [
  * studio ROUTE behind them is refused too, so nothing is reachable by typing an address. A missing or
  * bad session falls through to the console's own sign-in, which is not this check's job.
  */
-const OPERATOR_ONLY = [/^\/console\/marketing(\/|$)/, /^\/console\/studio(\/|$)/, /^\/console\/prezie(\/|$)/];
+const OPERATOR_ONLY = [
+  /^\/console\/marketing(\/|$)/,
+  /^\/console\/studio(\/|$)/,
+  /^\/console\/prezie(\/|$)/,
+  // Pam's daily update settings and its dry run (D129): Marrs alone, like the engine.
+  /^\/console\/crm\/daily(\/|$)/,
+  /^\/console\/crm\/api\/pam-daily(\/|$)/,
+];
 
 async function sessionEmail(request: NextRequest): Promise<string | null> {
   const token = request.cookies.get('polynize_console_auth')?.value;

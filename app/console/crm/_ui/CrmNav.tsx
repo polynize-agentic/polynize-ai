@@ -13,7 +13,7 @@ const ITEMS = [
   { href: '/console/crm/dashboard', label: 'Dashboard', match: (p: string) => p.startsWith('/console/crm/dashboard') },
 ];
 
-export function CrmNav() {
+export function CrmNav({ showDaily = false }: { showDaily?: boolean }) {
   const raw = usePathname() ?? '';
   // On pam.polynize.ai the browser shows /crm/...; the routes are the same.
   const path = raw.startsWith('/console') ? raw : `/console${raw}`;
@@ -24,6 +24,12 @@ export function CrmNav() {
           {i.label}
         </Link>
       ))}
+      {/* PAM'S DAILY UPDATE (D129): Marrs's switch and run log, so only he sees the link. */}
+      {showDaily && (
+        <Link href="/console/crm/daily" className={`${s.navLink} ${path.startsWith('/console/crm/daily') ? s.navOn : ''}`}>
+          Daily update
+        </Link>
+      )}
       {/* SUGGESTIONS (D121): set apart from the five, because it is about the console rather than the work. */}
       <Link href="/console/crm/suggestions" className={`${s.suggest} ${path.startsWith('/console/crm/suggestions') ? s.navOn : ''}`}>
         Suggest

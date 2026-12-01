@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/console-auth';
 import { canUseCrm, ownerName } from '@/lib/crm/schema';
+import { isOperator } from '@/lib/marketing/streams';
 import { PamDock } from './_ui/PamDock';
 import { CrmNav } from './_ui/CrmNav';
 import s from './crm.module.css';
@@ -24,7 +25,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
         <Link href="/console/crm" className={s.brand}>
           Polynize<span>/</span>CRM
         </Link>
-        <CrmNav />
+        <CrmNav showDaily={isOperator(user.email)} />
       </div>
       {children}
       {/* PAM (D126): on the left edge of every CRM screen. */}

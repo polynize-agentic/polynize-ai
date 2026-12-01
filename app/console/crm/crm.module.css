@@ -1326,3 +1326,38 @@ a.dealName:hover {
   outline: none;
   border-color: var(--mint);
 }
+
+/* ---------------------------------------------------------------- Pam's daily update (D129) */
+
+.dailyGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.dailyButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.dailyChanges {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.dailyChanges ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.dailyChanges li {
+  margin-bottom: 6px;
+}
+.dailyChanges b {
+  color: var(--text);
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .dailyGrid {
+    grid-template-columns: 1fr;
+  }
+}

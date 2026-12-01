@@ -44,6 +44,8 @@ export type FirefliesMeeting = {
   attendees: string[];
   summary?: string;
   organizerEmail?: string;
+  /** Display names Fireflies holds for attendee addresses, where it has them (D129). */
+  names?: Record<string, string>;
 };
 
 /** One proposed contact, awaiting a tick. */
@@ -151,6 +153,11 @@ export async function fetchRecentMeetings(opts?: {
           : undefined,
       organizerEmail:
         typeof t.organizer_email === 'string' ? t.organizer_email.trim().toLowerCase() : undefined,
+      names: Object.fromEntries(
+        (t.meeting_attendees ?? [])
+          .filter((a) => typeof a?.email === 'string' && typeof a?.displayName === 'string' && a.displayName.trim())
+          .map((a) => [String(a.email).trim().toLowerCase(), String(a.displayName).trim()])
+      ),
     };
   });
 }
