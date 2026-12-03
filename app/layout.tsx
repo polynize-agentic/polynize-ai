@@ -1,29 +1,42 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import './tactile.css';
 import { Analytics } from '@vercel/analytics/next';
 import { AttributionCapture } from './_components/AttributionCapture';
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// Self-hosted copies of the Google Fonts latin files (app/_fonts), so the build never
+// downloads from Google. Same weights, CSS variables and swap behaviour as before.
+const spaceGrotesk = localFont({
+  src: [
+    { path: './_fonts/space-grotesk-latin.woff2', weight: '400', style: 'normal' },
+    { path: './_fonts/space-grotesk-latin.woff2', weight: '500', style: 'normal' },
+    { path: './_fonts/space-grotesk-latin.woff2', weight: '600', style: 'normal' },
+    { path: './_fonts/space-grotesk-latin.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-space-grotesk',
   display: 'swap',
+  declarations: [{ prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' }],
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const inter = localFont({
+  src: [
+    { path: './_fonts/inter-latin.woff2', weight: '400', style: 'normal' },
+    { path: './_fonts/inter-latin.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-inter',
   display: 'swap',
+  declarations: [{ prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' }],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const jetbrainsMono = localFont({
+  src: [
+    { path: './_fonts/jetbrains-mono-latin.woff2', weight: '400', style: 'normal' },
+    { path: './_fonts/jetbrains-mono-latin.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-jetbrains-mono',
   display: 'swap',
+  declarations: [{ prop: 'unicode-range', value: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD' }],
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://polynize.ai';

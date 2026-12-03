@@ -149,7 +149,7 @@ Four rows reflecting Modelling → Build → Operate:
 Note: "Support" remains the **defined legal term** in the Service Agreement clauses (clause 19, Schedules 2 & 4) — only the §9.1 fee row and field *labels* moved to "Operate". The legal term was deliberately left untouched (a defined-term rename needs a legal review, not a find-replace).
 
 ### The signing flow (DocuSign-style)
-- **Polynize signature** is pre-filled from the start: "Marrs Coiro" rendered in a cursive web font (Dancing Script), with title/date beneath.
+- **Polynize signature** is pre-filled from the start: "Marrs Coiro" rendered in a cursive web font (Dancing Script, self-hosted from `app/_fonts`), with title/date beneath.
 - **Client signature**: types name → renders live in cursive → "Submit signature". Gated: a client can sign **only after all their orange fields are filled** ("N fields to complete" → "Ready to sign").
 - **Lock on signing:** signing writes `signing { locked, client_signature, signed_by, signed_at }` to sow.json. A locked SoW is **read-only, enforced server-side** (the field route returns 423 when locked, for client *and* team — not just hidden in the UI).
 - **Team unlock:** team-only; clears the client signature (re-signing required, since the doc could change), records who/when. The Polynize pre-signature stays.

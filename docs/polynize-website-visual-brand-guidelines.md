@@ -7,7 +7,7 @@ the PAM Console, not the blueprint views).
 **Extracted from:**
 - `app/globals.css` — canonical brand tokens (the `:root` palette)
 - `app/tactile.css` — the depth substrate: page background, ambient glows, grain overlay, shadow recipes
-- `app/layout.tsx` — font loading (`next/font/google`) and `data-depth="tactile"` on `<body>`
+- `app/layout.tsx`: font loading (`next/font/local`, files in `app/_fonts`) and `data-depth="tactile"` on `<body>`
 - `app/_components/drafting-grid.module.css` + `app/_components/DraftingGrid.tsx` — the signature blueprint grid
 - `app/_home/home.module.css` — the homepage ("Direction C"): palette overrides, surfaces, glows, gradients, shadows, type
 - `app/page.tsx` — how the layers stack
@@ -334,20 +334,30 @@ background:
 
 ## 4. Typography
 
-Loaded via `next/font/google` in `app/layout.tsx` (self-hosted at build). The
-`<html>` element carries the three CSS variables; `<body>` defaults to Inter.
+Loaded via `next/font/local` in `app/layout.tsx` from the woff2 files in
+`app/_fonts/`. These are the Google Fonts latin-subset files, committed to the
+repo so the build never downloads from Google (a Google Fonts hiccup used to
+fail the GitHub CI build, December 2026). Each listed weight is its own
+`@font-face` pointing at the same variable-font file, with the Google latin
+`unicode-range`, exactly as `next/font/google` emitted it. The `<html>` element
+carries the three CSS variables; `<body>` defaults to Inter.
 
 ```ts
-// app/layout.tsx
-import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
+// app/layout.tsx (abridged; each call also sets the latin unicode-range)
+import localFont from 'next/font/local';
 
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['400','500','600','700'], variable: '--font-space-grotesk', display: 'swap' });
-const inter        = Inter({        subsets: ['latin'], weight: ['400','500'],               variable: '--font-inter',         display: 'swap' });
-const jetbrainsMono= JetBrains_Mono({subsets: ['latin'], weight: ['400','500'],              variable: '--font-jetbrains-mono', display: 'swap' });
+const spaceGrotesk = localFont({ src: [/* ./_fonts/space-grotesk-latin.woff2 at 400, 500, 600, 700 */], variable: '--font-space-grotesk', display: 'swap' });
+const inter        = localFont({ src: [/* ./_fonts/inter-latin.woff2 at 400, 500 */],                   variable: '--font-inter',         display: 'swap' });
+const jetbrainsMono= localFont({ src: [/* ./_fonts/jetbrains-mono-latin.woff2 at 400, 500 */],          variable: '--font-jetbrains-mono', display: 'swap' });
 
 // <html className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
 //   <body data-depth="tactile">
 ```
+
+The same files also serve `/christmas26` (Inter 400 to 700) and the console SOW
+signature (`dancing-script-latin.woff2`, Dancing Script 600). To update a font,
+download the latin file named in the Google Fonts CSS
+(`fonts.googleapis.com/css2?family=...`) into `app/_fonts/` over the old one.
 
 **Equivalent Google Fonts import** (if not using next/font):
 ```css
