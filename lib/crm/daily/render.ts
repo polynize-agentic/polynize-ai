@@ -43,9 +43,6 @@ export type DigestInput = {
   notInCrm: { domain: string; count: number; domains?: string[] }[];
   stageIdeas: { companyId: string; companyName: string; dealName: string; from: string; to: string; why: string }[];
   changes: Change[];
-  /** Day 14 of Marrs-only: remind him the audience switch is his to make. */
-  audienceReminder: boolean;
-  liveDays: number | null;
 };
 
 const C = {
@@ -134,6 +131,9 @@ export function addToCrmUrl(origin: string, n: { domain: string; domains?: strin
 }
 
 /** Under the not-in-CRM lines: what to do about one that matters. */
+/** Marrs, 2026-12-03, his words: replies already go to him (reply-to), this says so to the team. */
+export const FEEDBACK_LINE = 'If you need any feedback, please reply to Marrs with any changes.';
+
 export const NOT_IN_CRM_NOTE = 'A client, prospect or partner among them? Add it to the CRM within two weeks of the meeting and Pam writes the meeting up the next weekday morning.';
 
 export function renderDigest(input: DigestInput): { subject: string; html: string; text: string } {
@@ -221,11 +221,6 @@ export function renderDigest(input: DigestInput): { subject: string; html: strin
       `<tr><td style="padding:20px 32px 0 32px"><div style="background:#fff6e8;border:1px solid ${C.amber};border-radius:10px;padding:12px 14px;font:400 14px/1.5 ${FONT};color:${C.amberInk}"><b>Dry run.</b> Nothing has been written to the CRM and this went to Marrs only. The list at the bottom is what Pam would have added.</div></td></tr>`
     );
   }
-  if (input.audienceReminder) {
-    banners.push(
-      `<tr><td style="padding:20px 32px 0 32px"><div style="background:#eefcf6;border:1px solid ${C.mint};border-radius:10px;padding:12px 14px;font:400 14px/1.5 ${FONT};color:${C.mintInk}"><b>Two weeks in.</b> This update has gone to you alone for ${plural(input.liveDays ?? 14, 'day')}. When you are happy with it, switch it to the leadership team in the console: <a href="${esc(`${o}/console/crm/daily`)}" style="color:${C.mintInk}">CRM, Daily update</a>.</div></td></tr>`
-    );
-  }
 
   const stats = `${plural(input.meetingsRead, 'meeting')} read, ${input.meetingsMatched} with CRM companies, ${plural(changesDone, input.dry ? 'change' : 'CRM update')}${input.dry ? ' Pam would make' : ''}`;
 
@@ -248,7 +243,8 @@ ${section('Opportunities', C.mint, C.mintInk, opportunities)}
 ${worth ? section('Worth a look', C.line, C.soft, worth) : ''}
 <tr><td style="padding:22px 32px 0 32px"><div style="border-top:1px solid ${C.line};height:1px;line-height:1px">&nbsp;</div></td></tr>
 ${section(input.dry ? 'What Pam would change in the CRM' : 'What Pam changed in the CRM', C.line, C.soft, changes)}
-<tr><td style="padding:16px 32px 26px 32px;font:400 12px/1.5 ${FONT};color:${C.faint}">Pam reads Fireflies meetings that include someone from a company already in the CRM, matched by email address. She only adds to the CRM and never changes what a person has written. Stage and value changes are suggestions only. <a href="${esc(`${o}/console/crm/daily`)}" style="color:${C.faint}">Settings and run log</a></td></tr>
+<tr><td style="padding:16px 32px 0 32px;font:600 14px/1.5 ${FONT};color:${C.ink}">${esc(FEEDBACK_LINE)}</td></tr>
+<tr><td style="padding:10px 32px 26px 32px;font:400 12px/1.5 ${FONT};color:${C.faint}">Pam reads Fireflies meetings that include someone from a company already in the CRM, matched by email address. She only adds to the CRM and never changes what a person has written. Stage and value changes are suggestions only. <a href="${esc(`${o}/console/crm/daily`)}" style="color:${C.faint}">Settings and run log</a></td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
@@ -257,7 +253,6 @@ ${section(input.dry ? 'What Pam would change in the CRM' : 'What Pam changed in 
 
   const t: string[] = [heading, stats, ''];
   if (input.dry) t.push('DRY RUN: nothing has been written to the CRM and this went to Marrs only.', '');
-  if (input.audienceReminder) t.push(`Two weeks in: switch this to the leadership team when you are happy, at ${o}/console/crm/daily`, '');
   t.push('ACTIVITY');
   if (input.activity.length) for (const a of input.activity) t.push(`- ${a.line}`);
   else t.push('- No meetings with CRM companies since the last update.');
@@ -281,7 +276,7 @@ ${section(input.dry ? 'What Pam would change in the CRM' : 'What Pam changed in 
   t.push('', input.dry ? 'WHAT PAM WOULD CHANGE IN THE CRM' : 'WHAT PAM CHANGED IN THE CRM');
   if (input.changes.length) for (const c of input.changes) t.push(`- ${c.status === 'failed' ? '[failed] ' : ''}${CHANGE_LABEL[c.kind]}, ${c.companyName}: ${c.text}`);
   else t.push('- Nothing.');
-  t.push('', `Settings and run log: ${o}/console/crm/daily`);
+  t.push('', FEEDBACK_LINE, '', `Settings and run log: ${o}/console/crm/daily`);
 
   return { subject, html, text: t.join('\n') };
 }

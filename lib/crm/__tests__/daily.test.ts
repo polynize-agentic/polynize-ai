@@ -210,8 +210,6 @@ const digest: DigestInput = {
   notInCrm: [{ domain: 'abc.com', count: 2 }],
   stageIdeas: [],
   changes: [{ kind: 'action', companyId: 'kpmg', companyName: 'KPMG', text: 'Send the scope, due 2026-12-05', status: 'would' }],
-  audienceReminder: false,
-  liveDays: null,
 };
 const mail = renderDigest(digest);
 const order = ['ACTIVITY', 'ACTIONS', 'OPPORTUNITIES'].map((h) => mail.text.indexOf(h));
@@ -226,9 +224,10 @@ ok('each not-in-CRM line has its Add to the CRM link', mail.html.includes('/cons
 ok('and says what adding it does', mail.text.includes('within two weeks of the meeting'));
 ok('company lines link to the record', mail.html.includes('https://pam.polynize.ai/console/crm/company/kpmg'));
 ok('no em dash anywhere in the email', !mail.html.includes('—') && !mail.text.includes('—'));
-const reminder = renderDigest({ ...digest, dry: false, audienceReminder: true, liveDays: 14 });
-ok('day 14 carries the reminder to switch the audience', reminder.text.includes('Two weeks in') && reminder.html.includes('14 days'));
-ok('a live email has no dry run banner', !reminder.html.includes('Dry run.'));
+const liveMail = renderDigest({ ...digest, dry: false });
+ok('a live email has no dry run banner', !liveMail.html.includes('Dry run.'));
+ok('the email asks for feedback to Marrs, in his words', liveMail.html.includes('If you need any feedback, please reply to Marrs with any changes.') && liveMail.text.includes('If you need any feedback, please reply to Marrs with any changes.'));
+ok('no day-14 reminder any more', !liveMail.text.includes('Two weeks in'));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -1,7 +1,8 @@
 'use client';
 
 /**
- * PAM'S DAILY UPDATE, MARRS'S CONTROLS (D129). On or off, who receives it, the two test buttons from
+ * PAM'S DAILY UPDATE, MARRS'S CONTROLS (D129). On or off (on means the leadership team from the next
+ * weekday, Marrs 2026-12-03), who receives it, the two test buttons from
  * the brief (does pam@polynize.ai send; a dry run of the last two weeks, the same look-back as a real
  * morning), and the log of every run.
  */
@@ -87,31 +88,23 @@ export function DailyPanel({ initialSettings, initialRuns }: { initialSettings: 
         </div>
         <div className={s.kv}>
           <span>Goes to</span>
-          <strong>{settings.audience === 'marrs' ? 'Marrs only' : 'Shourov, AJ, Kristin and Marrs'}</strong>
+          <strong>{live && settings.audience === 'marrs' ? 'Marrs only' : 'Shourov, AJ, Kristin and Marrs'}</strong>
         </div>
         <div className={s.dailyButtons}>
           <button
             type="button"
             className={live ? s.btnGhost : s.btn}
             disabled={!!busy}
-            onClick={() => act('settings', { action: 'settings', mode: live ? 'off' : 'live' }, () => (live ? 'Switched off. No update tomorrow.' : 'Switched on. The first update comes at 7:30am on the next weekday.'))}
-          >
-            {live ? 'Switch off' : 'Switch on'}
-          </button>
-          <button
-            type="button"
-            className={s.btnGhost}
-            disabled={!!busy}
             onClick={() =>
-              act('settings', { action: 'settings', audience: settings.audience === 'marrs' ? 'leadership' : 'marrs' }, () =>
-                settings.audience === 'marrs' ? 'It now goes to the leadership team.' : 'It now goes to you only.'
+              act('settings', live ? { action: 'settings', mode: 'off' } : { action: 'settings', mode: 'live', audience: 'leadership' }, () =>
+                live ? 'Switched off. No update tomorrow.' : 'Switched on. The first update goes to Shourov, AJ, Kristin and you at 7:30am on the next weekday.'
               )
             }
           >
-            {settings.audience === 'marrs' ? 'Send to the leadership team' : 'Send to me only'}
+            {live ? 'Switch off' : 'Switch on'}
           </button>
         </div>
-        <p className={s.sub}>For the first two weeks it goes to you only. From day 14 the email reminds you to switch it to the team.</p>
+        <p className={s.sub}>Switched on, it goes to Shourov, AJ, Kristin and you at 7:30am each weekday. Replies come to you.</p>
       </section>
 
       <section className={s.panel}>

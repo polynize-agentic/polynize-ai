@@ -502,7 +502,6 @@ export async function runDaily(opts: RunOptions): Promise<RunResult> {
     if (log && !opts.dry && runId && facts.length) await saveInsights(facts.map((f) => ({ ...f, run_id: runId })));
 
     /* ---- the email */
-    const liveDays = settings.live_since ? daysBetween(melbourneParts(new Date(settings.live_since)).date, today) : null;
     const digest: DigestInput = {
       date: today,
       dry: opts.dry,
@@ -522,8 +521,6 @@ export async function runDaily(opts: RunOptions): Promise<RunResult> {
       notInCrm: [...notInCrm].map(([domain, n]) => ({ domain, domains: n.domains, count: n.count })).sort((a, b) => b.count - a.count),
       stageIdeas,
       changes,
-      audienceReminder: !opts.dry && settings.mode === 'live' && settings.audience === 'marrs' && (liveDays ?? 0) >= 14,
-      liveDays,
     };
     const { subject, html, text } = renderDigest(digest);
 
