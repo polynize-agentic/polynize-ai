@@ -86,6 +86,12 @@ You are given one meeting: who was in it, the CRM companies their email addresse
   "unsure": ["Anything you could not tell, for example which company an action belongs to, or a name you could not confirm."]
 }
 
+WHO IS WHO (read this before writing anything)
+- Fireflies often mishears "Polynize": "Pollen Eyes", "Polynise", "Poly Nice", "Polly Nice", "Polynizer" and the like all mean Polynize.
+- Polynize's own product is a diagnostics and AI workforce-capability platform. When the summary describes a diagnostics platform, assessments or reinforcement learning for people, it is almost always Polynize presenting its own product, not the other company's. Say so the right way round: the other company reviewed or heard about Polynize's platform.
+- Keep the two sides straight. The POLYNIZE PEOPLE are ours; everyone else belongs to the CRM company. A proposal, demo or pilot can be offered by either side: write who does it only when the summary makes it clear.
+- Fireflies' action items sometimes put the other side's task under one of our people. If the overview suggests the other company is doing it (they present, they propose, they introduce), or you cannot tell, do not give it to a Polynize person: put it in "unsure", for example "Not clear whether Polynize or Global Access Advisors is writing the proposal."
+
 RULES
 - Use only what the meeting summary and the given CRM record say. If the summary is thin, keep the output thin.
 - Dates: the meeting was on the date given; turn "next Tuesday" or "end of the month" into a date from it. If no timing was said, due is null.

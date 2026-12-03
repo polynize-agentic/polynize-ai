@@ -5,8 +5,9 @@
  * even pull data from external sources on particular clients and businesses... search the web for data,
  * potentially fetch emails or contacts from Fireflies conversations." And on the AI service: "if we
  * can't use this Claude account... let's see if we can get OpenRouter set up." The Claude subscription
- * is for a person using Claude, not for powering a product, so Pam runs on OpenRouter, which every AI
- * feature in the console already uses: no new account or key.
+ * is for a person using Claude, not for powering a product, so Pam ran on OpenRouter, which every AI
+ * feature in the console already uses. Since 3 December 2026 she runs on OpenAI, the vendor the Tools
+ * and Services Register approves, whenever OPENAI_API_KEY is set (pam-openai.ts, D129 amended).
  *
  * WHAT SHE CAN DO. Read the CRM (find companies, open one with its people, deals, actions and history),
  * search the web with sources, and read the team's recent Fireflies meetings and their summaries.
@@ -19,12 +20,23 @@ import { tryLoadCrm, type CrmData } from './records';
 import { COMPANY_FIELDS, CONTACT_FIELDS, optionLabel, ownerName, isOpenStage, stageLabel, CRM_TEAM, COMPANY_STATUSES, CONTACT_ROLES } from './schema';
 import { fetchRecentMeetings, fetchMeetingSummary, isFirefliesConfigured, isInternal, transcriptUrl } from './fireflies';
 import { NO_EM_DASH_INSTRUCTION } from '../em-dash';
+import { callOpenAi, openAiModel, onOpenAi } from './pam-openai';
 
 const URL_ = 'https://openrouter.ai/api/v1/chat/completions';
 
-/** Pam's model: her own setting, else the one April drafts with, else a fast model that uses tools well. */
+/**
+ * Pam's model. On OpenAI (the approved vendor, D129 amended 3 December 2026) whenever OPENAI_API_KEY is
+ * set; otherwise OpenRouter as before: her own setting, else the one April drafts with, else a fast
+ * model that uses tools well.
+ */
 export function pamModel(): string {
+  if (onOpenAi()) return openAiModel();
   return process.env.PAM_MODEL || process.env.SCRIPT_MODEL || 'google/gemini-3.5-flash';
+}
+
+/** Which AI service Pam is on, in words, for the Daily update page and the run log. */
+export function pamService(): { service: 'OpenAI' | 'OpenRouter'; model: string } {
+  return { service: onOpenAi() ? 'OpenAI' : 'OpenRouter', model: pamModel() };
 }
 
 export type PamMessage = { role: 'user' | 'assistant'; content: string };
@@ -279,17 +291,21 @@ async function run(name: string, args: Record<string, unknown>, ctx: Ctx): Promi
 
 /** A web search on its own: findings plus sources. Shared with the daily run's research (D129). */
 export async function webSearch(question: string): Promise<{ findings: string; sources: { title: string; url: string }[] }> {
-  const res = await call({
-    model: pamModel(),
-    max_tokens: 3000,
-    // Exa, not the model's own search: Google's grounding hands back unreadable redirect links with no
-    // titles (seen in the first live test), where Exa gives the page's real address and title.
-    plugins: [{ id: 'web', engine: 'exa', max_results: 5 }],
-    messages: [
-      { role: 'system', content: `Answer from the web results only, briefly and factually, naming the source for each fact. If the results do not answer it, say so. ${NO_EM_DASH_INSTRUCTION}` },
-      { role: 'user', content: question },
-    ],
-  });
+  const messages = [
+    { role: 'system', content: `Answer from the web results only, briefly and factually, naming the source for each fact. If the results do not answer it, say so. ${NO_EM_DASH_INSTRUCTION}` },
+    { role: 'user', content: question },
+  ];
+  const res = onOpenAi()
+    ? // OpenAI's own web search: the question goes to OpenAI only, no Exa (D129 amended 3 December 2026).
+      await callOpenAi({ max_tokens: 3000, messages }, { web: true })
+    : await call({
+        model: pamModel(),
+        max_tokens: 3000,
+        // Exa, not the model's own search: Google's grounding hands back unreadable redirect links with no
+        // titles (seen in the first live test), where Exa gives the page's real address and title.
+        plugins: [{ id: 'web', engine: 'exa', max_results: 5 }],
+        messages,
+      });
   const msg = res.choices?.[0]?.message;
   const cites = (msg?.annotations ?? [])
     .map((a) => a.url_citation)
@@ -298,7 +314,7 @@ export async function webSearch(question: string): Promise<{ findings: string; s
   return { findings: msg?.content ?? '', sources: cites };
 }
 
-/** A web search as its own small request, with OpenRouter's web plugin: findings plus their sources. */
+/** A web search as its own small request (OpenAI's web search, or OpenRouter's Exa plugin without a key). */
 async function searchWeb(question: string, ctx: Ctx): Promise<unknown> {
   if (!question.trim()) return { error: 'Ask a specific question.' };
   const r = await webSearch(question);
@@ -316,6 +332,7 @@ export type ApiResponse = {
 };
 
 export async function call(body: Record<string, unknown>): Promise<ApiResponse> {
+  if (onOpenAi()) return callOpenAi(body);
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new Error('OpenRouter is not connected (OPENROUTER_API_KEY is not set).');
   const controller = new AbortController();

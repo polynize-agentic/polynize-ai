@@ -6,6 +6,7 @@ import { renderDigest, shortDate, subjectFor, notInCrmLine, addToCrmUrl, type Di
 import { recipientsFor, allowedRecipient, LEADERSHIP, fingerprint } from '../daily/store';
 import { melbourneParts, isRunHour, startOfMelbourneDay, stalledDeals, dueActions, teamConnections, LOOK_BACK_DAYS } from '../daily/run';
 import type { CrmData } from '../records';
+import { toResponsesBody, fromResponses } from '../pam-openai';
 
 let pass = 0;
 let fail = 0;
@@ -228,6 +229,48 @@ const liveMail = renderDigest({ ...digest, dry: false });
 ok('a live email has no dry run banner', !liveMail.html.includes('Dry run.'));
 ok('the email asks for feedback to Marrs, in his words', liveMail.html.includes('If you need any feedback, please reply to Marrs with any changes.') && liveMail.text.includes('If you need any feedback, please reply to Marrs with any changes.'));
 ok('no day-14 reminder any more', !liveMail.text.includes('Two weeks in'));
+
+
+/* ---------------- Pam on OpenAI (D129 amended 3 December 2026) */
+{
+  type Body = { model: string; store: boolean; input: { role?: string; content?: string; type?: string; call_id?: string }[]; tools: { type: string; name?: string }[]; text?: { format?: { type?: string } }; max_output_tokens?: number };
+  const body = toResponsesBody(
+    {
+      max_tokens: 6000,
+      response_format: { type: 'json_object' },
+      tool_choice: 'auto',
+      tools: [{ type: 'function', function: { name: 'search_web', description: 'Search', parameters: { type: 'object', properties: { question: { type: 'string' } } } } }],
+      messages: [
+        { role: 'system', content: 'rules' },
+        { role: 'user', content: 'hello' },
+        { role: 'assistant', content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'search_web', arguments: '{"question":"x"}' } }] },
+        { role: 'tool', tool_call_id: 'c1', content: '{"findings":"y"}' },
+      ],
+    },
+    'gpt-6.2-sol',
+  ) as unknown as Body;
+  ok('OpenAI: the model is the one given', body.model === 'gpt-6.2-sol');
+  ok('OpenAI: nothing stored on their side', body.store === false);
+  ok('OpenAI: the system prompt goes as developer', body.input[0].role === 'developer' && body.input[0].content === 'rules');
+  ok('OpenAI: a tool call and its answer keep their id', body.input[2].type === 'function_call' && body.input[2].call_id === 'c1' && body.input[3].type === 'function_call_output' && body.input[3].call_id === 'c1');
+  ok('OpenAI: tools are flattened', body.tools[0].type === 'function' && body.tools[0].name === 'search_web');
+  ok('OpenAI: JSON answers stay JSON', body.text?.format?.type === 'json_object');
+  ok('OpenAI: room for thinking on top of the answer', body.max_output_tokens === 10000);
+  const web = toResponsesBody({ messages: [{ role: 'user', content: 'q' }] }, 'm', { web: true }) as unknown as Body;
+  ok('OpenAI: web search is OpenAI\'s own tool, no Exa', web.tools.length === 1 && web.tools[0].type === 'web_search' && !JSON.stringify(web).includes('exa'));
+  const back = fromResponses({
+    output: [
+      { type: 'reasoning' },
+      { type: 'message', content: [{ type: 'output_text', text: 'Found it.', annotations: [{ type: 'url_citation', url: 'https://example.com', title: 'Example' }] }] },
+      { type: 'function_call', call_id: 'c2', name: 'save_fact', arguments: '{}' },
+    ],
+  });
+  const msg = back.choices?.[0]?.message;
+  ok('OpenAI: the answer text comes back', msg?.content === 'Found it.');
+  ok('OpenAI: tool calls come back in the chat shape', msg?.tool_calls?.[0]?.id === 'c2' && msg?.tool_calls?.[0]?.function.name === 'save_fact');
+  ok('OpenAI: sources come back', msg?.annotations?.[0]?.url_citation?.url === 'https://example.com');
+  ok('OpenAI: an error is passed on', fromResponses({ error: { message: 'bad' } }).error?.message === 'bad');
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

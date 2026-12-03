@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/console-auth';
 import { isOperator } from '@/lib/marketing/streams';
+import { pamService } from '@/lib/crm/pam';
 import { DailyNotReady, getSettings, listRuns, type PamSettings, type RunRow } from '@/lib/crm/daily/store';
 import { DailyPanel } from '../_ui/DailyPanel';
 import s from '../crm.module.css';
@@ -39,7 +40,7 @@ export default async function DailyPage() {
           </p>
         </div>
       ) : (
-        <DailyPanel initialSettings={settings} initialRuns={runs} />
+        <DailyPanel initialSettings={settings} initialRuns={runs} ai={pamService()} />
       )}
     </>
   );

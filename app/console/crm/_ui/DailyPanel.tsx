@@ -36,7 +36,7 @@ function changesOf(r: Run): Change[] {
   return Array.isArray(r.changes) ? (r.changes as Change[]) : [];
 }
 
-export function DailyPanel({ initialSettings, initialRuns }: { initialSettings: Settings; initialRuns: Run[] }) {
+export function DailyPanel({ initialSettings, initialRuns, ai }: { initialSettings: Settings; initialRuns: Run[]; ai: { service: 'OpenAI' | 'OpenRouter'; model: string } }) {
   const [settings, setSettings] = useState(initialSettings);
   const [runs, setRuns] = useState(initialRuns);
   const [busy, setBusy] = useState<'' | 'test' | 'dry' | 'settings'>('');
@@ -89,6 +89,10 @@ export function DailyPanel({ initialSettings, initialRuns }: { initialSettings: 
         <div className={s.kv}>
           <span>Goes to</span>
           <strong>{live && settings.audience === 'marrs' ? 'Marrs only' : 'Shourov, AJ, Kristin and Marrs'}</strong>
+        </div>
+        <div className={s.kv}>
+          <span>AI service</span>
+          <strong>{ai.service === 'OpenAI' ? `OpenAI (${ai.model})` : 'OpenRouter: add OPENAI_API_KEY in Vercel to move Pam to OpenAI'}</strong>
         </div>
         <div className={s.dailyButtons}>
           <button
