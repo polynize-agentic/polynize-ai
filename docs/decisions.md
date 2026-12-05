@@ -3476,7 +3476,7 @@ The panel was checked on screen in both themes, open and closed, on a throwaway 
 
 **RSVPs.** `POST /api/christmas26/rsvp`. Each reply is stored in `christmas26_rsvps` (migration 0018: RLS on, no policies, so only the server can read it) and emailed to marrs@polynize.io in the brief's exact format, which Evelyn reads. The guest sees "thank you" if either the store or the email worked. Spam: a hidden honeypot field, no CAPTCHA. `?n=Stuart` greets the guest and fills in the name (plain text, 40 characters). `?test=1` marks a reply as a test: the subject starts with "TEST" and the row has `is_test`. No new vendor, so no Vendor Review.
 
-**Closing and deleting.** The form closes at the end of the reply date, Melbourne time (Marrs: "close after the date"; the date is now Friday 4 December, see below); the page stays up with the details until the night. A daily cron (`/api/cron/christmas26-purge`) deletes every reply from 21 December 2026, inside the brief's 31 December limit. It does NOT delete the reply emails in marrs@polynize.io or Resend's copy of each sent email: delete those by hand after the event. Remove the cron entry and route after January 2027.
+**Closing and deleting.** The form closes at the end of the reply date, Melbourne time (Marrs: "close after the date"; the date is now Friday 11 December, see below); the page stays up with the details until the night. A daily cron (`/api/cron/christmas26-purge`) deletes every reply from 21 December 2026, inside the brief's 31 December limit. It does NOT delete the reply emails in marrs@polynize.io or Resend's copy of each sent email: delete those by hand after the event. Remove the cron entry and route after January 2027.
 
 **Export.** Supabase, Table Editor, `christmas26_rsvps`, Export, CSV. Filter out `is_test` rows first.
 
@@ -3494,6 +3494,9 @@ The panel was checked on screen in both themes, open and closed, on a throwaway 
 - **"Guest", not "partner"**, everywhere a person reads: "Bring a guest.", "Are you bringing a guest?", "Yes, with a guest", "Your guest's name", the allergy hint, the errors, and the email line, which is now `Guest: <No | Yes, guest name>`. The code fields and the database columns keep the old names (`partner`, `with_partner`, `partner_name`), so no SQL change and no break for a page already open in a browser.
 - **The guest and allergy questions already existed.** They show only after "Yes, I'll be there", which is why Evelyn did not see them.
 - **The spam trap has no label text now.** It was already off-screen, `aria-hidden`, `tabindex="-1"` and `autocomplete="off"`, and the note field never had a placeholder. Evelyn read the page as text, and the trap's "Leave this empty" label looked like a placeholder.
+
+**5 December changes (Marrs).**
+- **Replies reopened, RSVP by Friday 11 December** (was Friday 4 December). The form closed on schedule at the end of 4 December, and Marrs: *"open the RSVPs again and just make sure it's working properly, because people still have an RSVP and they need to be able to."* The form closes again at the end of Friday 11 December, Melbourne time, six days before the party. Only `RSVP_CLOSES_AT` and `RSVP_BY_LABEL` changed; the page checks the date on every visit (`force-dynamic`), so no other change was needed. The purge date (21 December) is unchanged.
 
 **Still open.** Shourov's "big screen" idea (a possible later section). The `pending` tag in `content.ts` still works for any new fact that is not confirmed.
 
