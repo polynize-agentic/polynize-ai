@@ -125,10 +125,12 @@ const yes: CleanRsvp = {
 
 /* ---------------------------------------------------------------- dates */
 
-ok(isRsvpOpen(Date.parse('2026-12-04T12:59:59Z')), 'open until 11:59pm Friday 4 December in Melbourne');
-ok(!isRsvpOpen(Date.parse('2026-12-04T13:00:00Z')), 'closed from midnight Melbourne');
-eq(RSVP_BY_LABEL, 'Friday 4 December', 'the page shows the same date the form closes on');
-eq(melbourneTime(new Date(RSVP_CLOSES_AT)), 'Sat 5 Dec 2026, 12:00am AEDT', 'the close time is midnight in Melbourne');
+ok(isRsvpOpen(Date.parse('2026-12-05T01:00:00Z')), 'open again on Saturday 5 December, the day after the old date');
+ok(isRsvpOpen(Date.parse('2026-12-11T12:59:59Z')), 'open until 11:59pm Friday 11 December in Melbourne');
+ok(!isRsvpOpen(Date.parse('2026-12-11T13:00:00Z')), 'closed from midnight Melbourne');
+eq(RSVP_BY_LABEL, 'Friday 11 December', 'the page shows the same date the form closes on');
+eq(melbourneTime(new Date(RSVP_CLOSES_AT)), 'Sat 12 Dec 2026, 12:00am AEDT', 'the close time is midnight in Melbourne');
+ok(RSVP_CLOSES_AT < RSVP_PURGE_FROM, 'replies close before the purge starts');
 eq(melbourneTime(new Date(RSVP_PURGE_FROM)), 'Mon 21 Dec 2026, 12:00am AEDT', 'the purge starts 21 December in Melbourne');
 ok(RSVP_PURGE_FROM < Date.parse('2026-12-31T00:00:00Z'), 'the purge starts before the brief deadline');
 
