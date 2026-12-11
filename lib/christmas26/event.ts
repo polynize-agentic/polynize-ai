@@ -39,9 +39,11 @@ export const EVENT = {
  * Friday 27 November to Friday 4 December. 5 December, the day after it closed: reopen it, because
  * guests still need to reply; the reply date is now Friday 11 December, six days before the party.
  * The page itself stays up, because guests still need the details and directions until the night.
- * RSVP_BY_LABEL is the same date, for the page.
+ * 11 December, the reply date: Marrs, "don't actually close the RSVPs. If someone wants to RSVP,
+ * let them RSVP." So the page still asks for replies by Friday 11 December (RSVP_BY_LABEL), but
+ * the form stays open until the party starts: 6pm AEDT on Thursday 17 December is 07:00 UTC.
  */
-export const RSVP_CLOSES_AT = Date.parse('2026-12-11T13:00:00Z');
+export const RSVP_CLOSES_AT = Date.parse('2026-12-17T07:00:00Z');
 export const RSVP_BY_LABEL = 'Friday 11 December';
 
 /**

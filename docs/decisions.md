@@ -3498,6 +3498,9 @@ The panel was checked on screen in both themes, open and closed, on a throwaway 
 **5 December changes (Marrs).**
 - **Replies reopened, RSVP by Friday 11 December** (was Friday 4 December). The form closed on schedule at the end of 4 December, and Marrs: *"open the RSVPs again and just make sure it's working properly, because people still have an RSVP and they need to be able to."* The form closes again at the end of Friday 11 December, Melbourne time, six days before the party. Only `RSVP_CLOSES_AT` and `RSVP_BY_LABEL` changed; the page checks the date on every visit (`force-dynamic`), so no other change was needed. The purge date (21 December) is unchanged.
 
+**11 December change (Marrs).**
+- **Replies stay open after the reply date.** Marrs, on the reply date: *"don't actually close the RSVPs. If someone wants to RSVP, let them RSVP. There's no point in actually closing it."* The page still says "Please reply by Friday 11 December" (`RSVP_BY_LABEL` unchanged), but `RSVP_CLOSES_AT` is now the party start, 6pm AEDT on Thursday 17 December (07:00 UTC). This replaces "the form closes at the end of the reply date" above. The purge date (21 December) is unchanged.
+
 **Still open.** Shourov's "big screen" idea (a possible later section). The `pending` tag in `content.ts` still works for any new fact that is not confirmed.
 
 ## D129: Pam's daily update
