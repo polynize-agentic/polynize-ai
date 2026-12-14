@@ -3476,7 +3476,7 @@ The panel was checked on screen in both themes, open and closed, on a throwaway 
 
 **RSVPs.** `POST /api/christmas26/rsvp`. Each reply is stored in `christmas26_rsvps` (migration 0018: RLS on, no policies, so only the server can read it) and emailed to marrs@polynize.io in the brief's exact format, which Evelyn reads. The guest sees "thank you" if either the store or the email worked. Spam: a hidden honeypot field, no CAPTCHA. `?n=Stuart` greets the guest and fills in the name (plain text, 40 characters). `?test=1` marks a reply as a test: the subject starts with "TEST" and the row has `is_test`. No new vendor, so no Vendor Review.
 
-**Closing and deleting.** The form closes at the end of the reply date, Melbourne time (Marrs: "close after the date"; the date is now Friday 11 December, see below); the page stays up with the details until the night. A daily cron (`/api/cron/christmas26-purge`) deletes every reply from 21 December 2026, inside the brief's 31 December limit. It does NOT delete the reply emails in marrs@polynize.io or Resend's copy of each sent email: delete those by hand after the event. Remove the cron entry and route after January 2027.
+**Closing and deleting.** The form closes at the end of the reply date, Melbourne time (Marrs: "close after the date"; the date is now Thursday 17 December, the party day, see below); the page stays up with the details until the night. A daily cron (`/api/cron/christmas26-purge`) deletes every reply from 21 December 2026, inside the brief's 31 December limit. It does NOT delete the reply emails in marrs@polynize.io or Resend's copy of each sent email: delete those by hand after the event. Remove the cron entry and route after January 2027.
 
 **Export.** Supabase, Table Editor, `christmas26_rsvps`, Export, CSV. Filter out `is_test` rows first.
 
@@ -3497,6 +3497,9 @@ The panel was checked on screen in both themes, open and closed, on a throwaway 
 
 **5 December changes (Marrs).**
 - **Replies reopened, RSVP by Friday 11 December** (was Friday 4 December). The form closed on schedule at the end of 4 December, and Marrs: *"open the RSVPs again and just make sure it's working properly, because people still have an RSVP and they need to be able to."* The form closes again at the end of Friday 11 December, Melbourne time, six days before the party. Only `RSVP_CLOSES_AT` and `RSVP_BY_LABEL` changed; the page checks the date on every visit (`force-dynamic`), so no other change was needed. The purge date (21 December) is unchanged.
+
+**14 December changes (Marrs).**
+- **Replies open until the night of the party.** The form closed on schedule at the end of Friday 11 December, and Marrs: *"The RSVPs need to be open until the night of the event. Just don't close them, please. Open them."* The reply date is now Thursday 17 December, the party day, and the form closes at the end of it, Melbourne time. The page says "Please reply by Thursday 17 December." Only `RSVP_CLOSES_AT` and `RSVP_BY_LABEL` changed. The purge date (21 December) is unchanged.
 
 **Still open.** Shourov's "big screen" idea (a possible later section). The `pending` tag in `content.ts` still works for any new fact that is not confirmed.
 

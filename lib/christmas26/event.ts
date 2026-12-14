@@ -34,15 +34,15 @@ export const EVENT = {
 } as const;
 
 /**
- * Replies close at the end of Friday 11 December, Melbourne time: midnight AEDT is 13:00 UTC.
- * Marrs, 24 November: the form closes after the reply date. 26 November: the reply date moves from
- * Friday 27 November to Friday 4 December. 5 December, the day after it closed: reopen it, because
- * guests still need to reply; the reply date is now Friday 11 December, six days before the party.
- * The page itself stays up, because guests still need the details and directions until the night.
- * RSVP_BY_LABEL is the same date, for the page.
+ * Replies close at the end of Thursday 17 December, the day of the party, Melbourne time: midnight
+ * AEDT is 13:00 UTC. Marrs, 24 November: the form closes after the reply date. 26 November: the
+ * reply date moves from Friday 27 November to Friday 4 December. 5 December: reopen it until Friday
+ * 11 December. 14 December: "The RSVPs need to be open until the night of the event. Just don't
+ * close them." So the reply date is the party day itself. The page itself stays up, because guests
+ * still need the details and directions until the night. RSVP_BY_LABEL is the same date, for the page.
  */
-export const RSVP_CLOSES_AT = Date.parse('2026-12-11T13:00:00Z');
-export const RSVP_BY_LABEL = 'Friday 11 December';
+export const RSVP_CLOSES_AT = Date.parse('2026-12-17T13:00:00Z');
+export const RSVP_BY_LABEL = 'Thursday 17 December';
 
 /**
  * Replies are deleted from Monday 21 December, Melbourne time (00:00 AEDT). The brief's limit is
